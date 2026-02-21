@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Catch The Photo - Ultimate</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(135deg, #000000, #1a1a1a);
+      font-family: Arial, sans-serif;
+      color: white;
+      text-align: center;
+      position: relative;
+    }
+
+    .centerBox {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 10px;
+      transition: 0.2s;
+    }
+
+    #startBtn { background: gold; }
+    #startBtn:hover { background: orange; }
+
+    #restartBtn {
+      display: none;
+      background: limegreen;
+      color: black;
+    }
+
+    #score, #timer {
+      position: absolute;
+      left: 10px;
+      font-size: 18px;
+      display: none;
+    }
+
+    #score { top: 10px; }
+    #timer { top: 40px; }
+
+    .gameImage {
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: none;
+      transition: 0.2s;
+      object-fit: cover;
+    }
+
+    .gameImage:hover {
+      transform: scale(1.1);
+    }
+
+    .xLink {
+      display: block;
+      margin-top: 20px;
+      color: gold;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .xLink:hover {
+      text-decoration: underline;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- START SCREEN -->
+  <div id="startScreen" class="centerBox">
+    <h1>Welcome User 🔥</h1>
+    <p>Catch the human PFP. Avoid the trap image.</p>
+
+    <button id="startBtn">Start Game 🎮</button>
+
+    <!-- X LINK ADDED HERE -->
+    <a class="xLink" href="https://x.com/ankitnads" target="_blank">
+      Created by @ankitnads
+    </a>
+  </div>
+
+  <div id="score">Score: 0</div>
+  <div id="timer">Time Left: 25</div>
+
+  <img id="safeImage" class="gameImage" src="img1.jpg">
+  <img id="trapImage" class="gameImage" src="trap.jpg">
+
+  <button id="restartBtn" class="centerBox">Restart Game 🔄</button>
+
+  <audio id="bgMusic" src="bg.mp3" loop></audio>
+  <audio id="gameOverSound" src="gameover.mp3"></audio>
+
+<script>
+
+let images = [
+  "img1.jpg",
+  "img2.jpg",
+  "img3.jpg",
+  "img4.jpg",
+  "img5.jpg"
+];
+
+let score = 0;
+let timeLeft = 25;
+let gameActive = false;
+let timer;
+let trapInterval;
+
+const startScreen = document.getElementById("startScreen");
+const startBtn = document.getElementById("startBtn");
+const safeImage = document.getElementById("safeImage");
+const trapImage = document.getElementById("trapImage");
+const restartBtn = document.getElementById("restartBtn");
+const scoreBox = document.getElementById("score");
+const timerBox = document.getElementById("timer");
+
+const bgMusic = document.getElementById("bgMusic");
+const gameOverSound = document.getElementById("gameOverSound");
+
+function moveElement(el) {
+  const maxX = window.innerWidth - el.offsetWidth;
+  const maxY = window.innerHeight - el.offsetHeight;
+  el.style.left = Math.random() * maxX + "px";
+  el.style.top = Math.random() * maxY + "px";
+}
+
+function changeImage() {
+  let randomIndex = Math.floor(Math.random() * images.length);
+  safeImage.src = images[randomIndex];
+}
+
+function showTrap() {
+  if (!gameActive) return;
+
+  moveElement(trapImage);
+  trapImage.style.display = "block";
+
+  setTimeout(() => {
+    trapImage.style.display = "none";
+  }, 2000);
+}
+
+function endGame(message) {
+  clearInterval(timer);
+  clearInterval(trapInterval);
+  gameActive = false;
+
+  safeImage.style.display = "none";
+  trapImage.style.display = "none";
+  restartBtn.style.display = "block";
+
+  setTimeout(() => {
+    alert(message + " 🚀 Final Score: " + score);
+  }, 400);
+}
+
+function startGame() {
+  score = 0;
+  timeLeft = 25;
+  gameActive = true;
+
+  startScreen.style.display = "none";
+  restartBtn.style.display = "none";
+  scoreBox.style.display = "block";
+  timerBox.style.display = "block";
+  safeImage.style.display = "block";
+
+  scoreBox.innerText = "Score: 0";
+  timerBox.innerText = "Time Left: 25";bgMusic.currentTime = 0;
+  bgMusic.play();
+
+  moveElement(safeImage);
+  changeImage();
+
+  timer = setInterval(() => {
+    timeLeft--;
+    timerBox.innerText = "Time Left: " + timeLeft;
+
+    if (timeLeft <= 0) {
+      bgMusic.pause();
+      gameOverSound.currentTime = 0;
+      gameOverSound.play();
+      endGame("Time's Up!");
+    }
+  }, 1000);
+
+  trapInterval = setInterval(showTrap, 3500);
+}
+
+safeImage.addEventListener("click", function() {
+  if (!gameActive) return;
+
+  score++;
+  scoreBox.innerText = "Score: " + score;
+
+  moveElement(safeImage);
+  changeImage();
+});
+
+trapImage.addEventListener("click", function() {
+  if (!gameActive) return;
+
+  bgMusic.pause();
+  gameOverSound.currentTime = 0;
+  gameOverSound.play();
+
+  endGame("You clicked the TRAP 💀");
+});
+
+startBtn.addEventListener("click", startGame);
+restartBtn.addEventListener("click", startGame);
+
+</script>
+
+</body>
+</html>
